@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llx"
-version = "0.1.85"
+version = "0.1.86"
 description = "Intelligent LLM model router driven by real code metrics — successor to preLLM"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -34,7 +34,7 @@ dependencies = [
     "planfile>=0.1.117",
 ]
 
-license = "Apache-2.0"
+license = {text = "Apache-2.0"}
 [project.scripts]
 llx = "llx.cli.app:main"
 llx-tools = "llx.tools.cli:main"
