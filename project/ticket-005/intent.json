@@ -1,0 +1,18 @@
+{
+  "ticket": "ticket-005",
+  "summary": "Make the pyqual workflow a check that can pass",
+  "allowedPaths": [
+    ".github/workflows/pyqual-run.yml",
+    "project/ticket-005/**"
+  ],
+  "forbiddenPaths": [
+    ".env",
+    "llx/**",
+    "tests/**",
+    "pyproject.toml",
+    "uv.lock",
+    "pyqual.yaml"
+  ],
+  "authorization": "SESSION_EXECUTION_AUTHORIZATION",
+  "outcome": "The workflow passes when the tests and the quality gates pass, and it cannot publish or push."
+}
