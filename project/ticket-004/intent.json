@@ -1,0 +1,18 @@
+{
+  "ticket": "ticket-004",
+  "summary": "Track the dependency lock",
+  "allowedPaths": [
+    ".gitignore",
+    "uv.lock",
+    "project/ticket-004/**"
+  ],
+  "forbiddenPaths": [
+    ".env",
+    "llx/**",
+    "tests/**",
+    "pyproject.toml",
+    ".github/workflows/**"
+  ],
+  "authorization": "SESSION_EXECUTION_AUTHORIZATION",
+  "outcome": "The tests run with reviewed package versions; no runtime behavior change."
+}
