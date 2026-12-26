@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from llx import prellm
 from llx.prellm.core import preprocess_and_execute
 from llx.prellm.env_config import get_env_config
 from llx.prellm.models import (
