@@ -216,7 +216,7 @@ def execute_prellm_fix(
             import traceback
 
             console.print(traceback.format_exc())
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 # Function to refactor:
