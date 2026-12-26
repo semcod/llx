@@ -22,6 +22,7 @@ try:
 except ImportError:
     PRELLM_AVAILABLE = False
     preprocess_and_execute_sync = None
+from llx.commands._patch_apply import _apply_unified_diff, _extract_json_from_content
 from llx.utils.models import _select_small_model
 
 
@@ -258,4 +259,201 @@ def fix(
     execute_prellm_fix(workdir_path, prompt, selected_model_id, config, apply, verbose, console)
 
 
-# [context truncated for length]
+def _apply_json_patch_strategy(workdir: Path, content: str) -> tuple[int, list[str]]:
+    """Apply JSON-formatted patch arrays."""
+    import json as _json
+
+    changes_applied = 0
+    modified_files: list[str] = []
+
+    json_str = _extract_json_from_content(content)
+    if not json_str:
+        return changes_applied, modified_files
+
+    try:
+        patches = _json.loads(json_str)
+        if isinstance(patches, list):
+            for entry in patches:
+                if not isinstance(entry, dict):
+                    continue
+                file_rel = entry.get("file")
+                patch_text = entry.get("patch") or entry.get("diff") or entry.get("content")
+                if not file_rel or not patch_text:
+                    continue
+                file_path = workdir / file_rel
+                if not file_path.exists():
+                    continue
+                applied = _apply_unified_diff(file_path, patch_text)
+                if applied:
+                    modified_files.append(file_rel)
+                    changes_applied += 1
+    except (_json.JSONDecodeError, TypeError, ValueError):
+        pass
+
+    return changes_applied, modified_files
+
+
+def _apply_openai_patch_strategy(workdir: Path, content: str) -> tuple[int, list[str]]:
+    """Apply OpenAI patch blocks when present."""
+    if '*** Begin Patch' not in content:
+        return 0, []
+    return _apply_openai_patch(workdir, content)
+
+
+def _apply_markdown_code_block_strategy(workdir: Path, content: str) -> tuple[int, list[str]]:
+    """Apply markdown code blocks with file headers."""
+    changes_applied = 0
+    modified_files: list[str] = []
+    lines = content.split('\n')
+    current_file: str | None = None
+    current_code: list[str] = []
+    in_code_block = False
+
+    for line in lines:
+        if line.startswith('```'):
+            if in_code_block and current_file and current_code:
+                file_path = workdir / current_file
+                try:
+                    file_path.parent.mkdir(parents=True, exist_ok=True)
+                    file_path.write_text('\n'.join(current_code))
+                    modified_files.append(str(current_file))
+                    changes_applied += 1
+                except Exception:
+                    pass
+                current_file = None
+                current_code = []
+            in_code_block = not in_code_block
+            if in_code_block:
+                header = line.replace('```', '').strip()
+                # Skip lang-only headers like ```json, ```python
+                if header and header not in ('json', 'python', 'typescript',
+                                              'javascript', 'bash', 'sh',
+                                              'yaml', 'yml', 'toml', 'diff'):
+                    parts = header.split()
+                    candidate = parts[1] if len(parts) > 1 else parts[0]
+                    if '.' in candidate or '/' in candidate:
+                        current_file = candidate
+        elif in_code_block:
+            if line.strip().startswith('# File:') or line.strip().startswith('// File:'):
+                file_comment = line.strip().replace('# File:', '').replace('// File:', '').strip()
+                if file_comment:
+                    current_file = file_comment
+            elif not current_file and line.strip().startswith('#') and ('.' in line and '/' in line):
+                potential_file = line.strip().lstrip('#').strip()
+                if not potential_file.startswith(' '):
+                    current_file = potential_file
+            else:
+                current_code.append(line)
+
+    return changes_applied, modified_files
+
+
+def _apply_openai_patch(workdir: Path, content: str) -> tuple[int, list[str]]:
+    """Apply patches in OpenAI ``*** Begin Patch`` format.
+
+    Format::
+
+        *** Begin Patch
+        *** Update File: path/to/file.py
+        @@
+         context line
+        -old line
+        +new line
+        *** End Patch
+
+    Returns (changes_applied, list_of_modified_files).
+    """
+    changes = 0
+    files: list[str] = []
+
+    in_patch = False
+    current_file: str | None = None
+    hunks: list[tuple[list[str], list[str]]] = []  # (removed, added) per hunk
+    cur_removed: list[str] = []
+    cur_added: list[str] = []
+    cur_context: list[str] = []
+
+    def _flush_hunk():
+        nonlocal cur_removed, cur_added, cur_context
+        if cur_removed or cur_added:
+            hunks.append((
+                cur_context + cur_removed,  # lines to find (context + removed)
+                cur_context + cur_added,    # lines to replace with (context + added)
+            ))
+        cur_removed = []
+        cur_added = []
+        cur_context = []
+
+    def _apply_file_hunks(file_rel: str) -> bool:
+        nonlocal changes
+        _flush_hunk()
+        if not hunks:
+            return False
+        file_path = workdir / file_rel
+        if not file_path.exists():
+            return False
+        original = file_path.read_text()
+        result = original
+        for old_lines, new_lines in hunks:
+            old_block = '\n'.join(old_lines)
+            new_block = '\n'.join(new_lines)
+            if old_block in result:
+                result = result.replace(old_block, new_block, 1)
+        if result != original:
+            file_path.write_text(result)
+            files.append(file_rel)
+            changes += 1
+            return True
+        return False
+
+    for raw_line in content.splitlines():
+        line = raw_line.rstrip()
+        if line.strip() == '*** Begin Patch':
+            in_patch = True
+            continue
+        if line.strip() == '*** End Patch':
+            if current_file:
+                _apply_file_hunks(current_file)
+            in_patch = False
+            current_file = None
+            hunks = []
+            continue
+        if not in_patch:
+            continue
+        if line.startswith('*** Update File:') or line.startswith('*** Add File:'):
+            if current_file:
+                _apply_file_hunks(current_file)
+                hunks = []
+            current_file = line.split(':', 1)[1].strip()
+            cur_removed = []
+            cur_added = []
+            cur_context = []
+            continue
+        if line.startswith('*** Delete File:'):
+            if current_file:
+                _apply_file_hunks(current_file)
+                hunks = []
+            # Skip deletion for safety
+            current_file = None
+            continue
+        if line == '@@':
+            _flush_hunk()
+            continue
+        if not current_file:
+            continue
+        if line.startswith('-'):
+            cur_removed.append(line[1:])
+        elif line.startswith('+'):
+            cur_added.append(line[1:])
+        elif line.startswith(' '):
+            # context line — if we have pending changes, flush first
+            if cur_removed or cur_added:
+                _flush_hunk()
+            cur_context.append(line[1:])
+        # Lines without prefix are also context
+        elif not line.startswith('***'):
+            if cur_removed or cur_added:
+                _flush_hunk()
+            cur_context.append(line)
+
+    return changes, files

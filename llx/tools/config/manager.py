@@ -4,9 +4,10 @@ Manages llx configuration files and settings.
 """
 
 import json
+import shutil
+import time
 from typing import Dict, List, Optional, Any
 from pathlib import Path
-import shutil
 
 # tomllib/tomli compatibility (Python 3.11+ stdlib or backport)
 try:
@@ -76,7 +77,8 @@ class ConfigManager:
 
         try:
             if config_file.suffix == ".toml":
-                return toml.load(config_file)
+                with open(config_file, "rb") as f:
+                    return tomllib.load(f)
             elif config_file.suffix in [".yaml", ".yml"]:
                 import yaml
 
