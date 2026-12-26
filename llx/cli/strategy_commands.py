@@ -48,7 +48,7 @@ def validate_strategy(
         print(f"   - Quality gates: {len(strategy.quality_gates)}")
     except Exception as e:
         print(f"❌ Validation failed: {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @strategy_app.command("run")
@@ -101,7 +101,7 @@ def verify_strategy(
                         print(f"  - {item}")
     except Exception as e:
         print(f"❌ Verification failed: {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 # Add strategy commands to main LLX CLI

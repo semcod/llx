@@ -81,11 +81,11 @@ class UserMemory:
         """
         try:
             import chromadb
-        except ImportError:
+        except ImportError as exc:
             raise ImportError(
                 "chromadb is required for the ChromaDB backend. "
                 "Install with: pip install prellm[memory]"
-            )
+            ) from exc
 
         self.path.mkdir(parents=True, exist_ok=True)
         self._chroma_client = chromadb.PersistentClient(path=str(self.path))

@@ -250,8 +250,8 @@ class ProxymClient:
             resp.raise_for_status()
             data = resp.json()
             return self._parse_response(data)
-        except httpx.ConnectError:
-            raise RuntimeError(f"Proxym not running at {self.base_url}. Start with: proxym-server")
+        except httpx.ConnectError as exc:
+            raise RuntimeError(f"Proxym not running at {self.base_url}. Start with: proxym-server") from exc
         except httpx.HTTPStatusError as e:
             raise RuntimeError(
                 f"Proxym error {e.response.status_code}: {e.response.text[:300]}"

@@ -334,12 +334,12 @@ class LlxClient:
                 },
                 _anonymization_mapping=anonymization_mapping or {},
             )
-        except ImportError:
+        except ImportError as exc:
             raise RuntimeError(
                 "LiteLLM proxy not running at "
                 f"{self.config.litellm_base_url} and litellm package not installed. "
                 "Install with: pip install codr[litellm]"
-            )
+            ) from exc
 
     @staticmethod
     def _metrics_headers(metrics: ProjectMetrics) -> dict[str, str]:

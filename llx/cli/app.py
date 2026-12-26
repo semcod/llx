@@ -222,7 +222,7 @@ def proxy_start(
             console.print(f"[green]Proxy running (PID {proc.pid})[/green]")
     except RuntimeError as e:
         console.print(f"[red]Error:[/red] {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @proxy_app.command("config")
@@ -288,7 +288,7 @@ def plan_review(
         console.print(f"  Quality gates: {len(strat.quality_gates)}")
     except Exception as e:
         console.print(f"[red]✗ Error:[/red] {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @plan_app.command("execute")
@@ -363,7 +363,7 @@ def _ensure_proxy_running(
     except Exception as e:
         console.print(f"[red]✗ Failed to start proxy: {e}[/red]")
         console.print("[dim]Run manually: llx proxy start[/dim]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 def _resolve_tier_override(
@@ -1296,7 +1296,7 @@ def plan_run(
 
     except Exception as e:
         run_console.print(f"[red]Error:[/red] {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @plan_app.command("validate")
@@ -1355,7 +1355,7 @@ def plan_validate(
         )
     except Exception as exc:
         run_console.print(f"[red]Validation error:[/red] {exc}")
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
 
     stale_ids = list(report.get("stale_ticket_ids") or [])
     unknown_ids = list(report.get("review_needed_ticket_ids") or [])
@@ -1496,7 +1496,7 @@ def plan_clean(
         )
     except Exception as exc:
         run_console.print(f"[red]Clean error:[/red] {exc}")
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
 
     matched = len(report.get("matched_ids") or [])
     planfile_removed = (report.get("planfile") or {}).get("removed", 0)
@@ -1586,7 +1586,7 @@ def plan_testql(
         raise
     except Exception as e:
         run_console.print(f"[red]Error:[/red] {e}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
 
 @app.command()
@@ -1718,7 +1718,7 @@ def run_workflow_cmd(
         workflows = load_workflows(yaml_path)
     except WorkflowError as exc:
         run_console.print(f"[red]Workflow load error:[/red] {exc}")
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
 
     if list_only:
         if not workflows:
