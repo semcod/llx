@@ -625,7 +625,7 @@ version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pycparser", version = "3.11", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and implementation_name != 'PyPy'" },
-    { name = "pycparser", version = "3.12", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and implementation_name != 'PyPy'" },
+    { name = "pycparser", version = "3.12", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -5924,12 +5924,13 @@ wheels = [
 
 [[package]]
 name = "planfile"
-version = "0.1.129"
+version = "0.1.130"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "filelock", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "httpx" },
+    { name = "procache" },
     { name = "pydantic" },
     { name = "pydantic-settings", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pydantic-settings", version = "2.16.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -5938,13 +5939,12 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "rich" },
-    { name = "subactor-procache" },
     { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/37/cc/b0f84f76c1cc2e3bbc8fb120f5025a6eeee4d351520dd325831aac367b8d/planfile-0.1.129.tar.gz", hash = "sha256:e4b849d0c897dcd364dbca4f5c14d0dc0512a0bd1993b0be926cc94af15f202b", size = 858080, upload-time = "2026-12-12T13:47:32.51Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/d3/16efc197a6e4b9cdbed4683808ec2057b39a167158a98c3f00555c3c55b4/planfile-0.1.130.tar.gz", hash = "sha256:ceb9073bc35d3e2fc005b2a4925d012a40ee639a1e3a58c9efe21efcef7e17b3", size = 963098, upload-time = "2026-12-26T22:06:33.973Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/e4/41917de9fef61c4ba0b07660dafd2fbb01695783418cfb0d23328b72d05a/planfile-0.1.129-py3-none-any.whl", hash = "sha256:7ae07e797f8a6b1f5746826afe405ae965359e168c7da4cca00181db148bc846", size = 605129, upload-time = "2026-12-12T13:47:30.158Z" },
+    { url = "https://files.pythonhosted.org/packages/04/67/6745efa8973697ed540ce8a574c9d1de2154e76341be6ec3403ac7aa2c36/planfile-0.1.130-py3-none-any.whl", hash = "sha256:462eee74e0e26e05b01f197e8a57a2467c4a23205a936406c1abd5826be0e4e3", size = 668164, upload-time = "2026-12-26T22:06:31.601Z" },
 ]
 
 [[package]]
@@ -5963,6 +5963,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966727031389fc2e08b558f0f25eb7403c1119ad4713cd/pluggy-1.7.0.tar.gz", hash = "sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8", size = 123304, upload-time = "2026-10-15T09:50:58.343Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl", hash = "sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec", size = 27082, upload-time = "2026-10-15T09:50:56.808Z" },
+]
+
+[[package]]
+name = "procache"
+version = "0.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/ab/8da9bb13e6bbb06796c96339273b01aceb248fca189ac310afe47ed15034/procache-0.2.1.tar.gz", hash = "sha256:62a7f37cb08405674e1ee31489fd3bacc411e20df05961b8e7f8d56e3df8b805", size = 40386, upload-time = "2026-12-26T23:28:56.623Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0f/69/e1d66819dc1c5f63497213eab82634c773e8b64cf2309ed8bdd372dae29e/procache-0.2.1-py3-none-any.whl", hash = "sha256:cbe844b043cb0044251da0ea4b9809e2071dcfcb7b02e9d4f27176d0a4e2f64d", size = 23571, upload-time = "2026-12-26T23:28:55.263Z" },
 ]
 
 [[package]]
@@ -6817,7 +6826,7 @@ wheels = [
 
 [[package]]
 name = "pyqual"
-version = "0.1.152"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "litellm" },
@@ -6829,9 +6838,9 @@ dependencies = [
     { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ad/92/e62b63ce6e64c94852380d786214aa8157236789abecab3b9cd5685cb008/pyqual-0.1.152.tar.gz", hash = "sha256:70f0307a579bfaec1ed5e2934ea7735128cb49df36010624c239e0c287670b45", size = 3022872, upload-time = "2026-10-18T13:37:58.415Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/db/d5/75abb71febfa445e488a33a1aea8b9c5d0a13cc91db60a5a0d76d0923e1d/pyqual-0.2.0.tar.gz", hash = "sha256:b70cf49d39de124830f5f4983fa6f3ed1eff29970f6a2251c22e8eba1ddc8404", size = 3480387, upload-time = "2026-12-26T08:20:18.083Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/09/cdfd525c35e83650b4af8bdf2130c1331055fc4466d7bd3e90350aaf48e6/pyqual-0.1.152-py3-none-any.whl", hash = "sha256:95c60f90d873c815f3e31cade1339fa8460e023f62dc7e4eaab1bfed588a5eb8", size = 238775, upload-time = "2026-10-18T13:37:51.222Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/54/690831aa3ed174c6c62f01eac0b75bcf99335414c9f606f9e6177161b4ac/pyqual-0.2.0-py3-none-any.whl", hash = "sha256:d3a493533ed2a366e31f324817ba288508b244c211f242a05fc8977575848536", size = 240129, upload-time = "2026-12-26T08:20:12.175Z" },
 ]
 
 [[package]]
@@ -8040,15 +8049,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/91/87/250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56/starlette-1.11.2.tar.gz", hash = "sha256:1b1fea89bb142be4c71d5f5570ad4f113a418c5909c5bb351a69a041a4cd89dc", size = 2752172, upload-time = "2026-12-19T14:19:32.972Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl", hash = "sha256:90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1", size = 81601, upload-time = "2026-12-19T14:19:31.431Z" },
-]
-
-[[package]]
-name = "subactor-procache"
-version = "0.1.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9c/0d/ea0b74ca38c3a6c1bccfdbf12acc78d91a07b798cb6759bfa399f175d0ef/subactor_procache-0.1.0.tar.gz", hash = "sha256:7e458633f2337f6c0aeeee849aabdbd8055127d00dc217e3fdd23a9771e008cc", size = 36766, upload-time = "2026-12-03T19:17:11.025Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ee/48/df2cc59261f3348554068fef29ace721389919e1f1efeb57966cbf8ad4e9/subactor_procache-0.1.0-py3-none-any.whl", hash = "sha256:2e0207187e54f49fe166f54006ce357f254e15e6141360342f3fea23f3007d15", size = 21190, upload-time = "2026-12-03T19:17:09.869Z" },
 ]
 
 [[package]]
